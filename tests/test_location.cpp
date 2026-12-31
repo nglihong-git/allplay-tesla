@@ -319,7 +319,7 @@ void subscription(Handshake handshake)
         for (size_t i = 1; i < start.size(); ++i)
             CHECK(start[i].id == i && start[i].payload.empty());
         send(0x5201, Params().u16(0, 42).u8(1, 1).u16List(13, {0}).u16(14, 1)
-                              .str(19, "高德地图").u8(20, 1));
+                              .str(19, "Amap").u8(20, 1));
         send(0x5202, Params().u16(0, 42).u16(1, 0).str(2, "mock").u8(3, 1)
                               .str(4, "mock").u32(5, 100));
     }

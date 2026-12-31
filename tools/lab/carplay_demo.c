@@ -174,24 +174,24 @@ static void welcome(cairo_t *c, const State *s, double t) {
     cairo_set_source_rgb(c, .97, .99, 1);
     carplay_label(c, "CarPlay", x, y + 315, 76, true);
     cairo_set_source_rgb(c, .72, .81, .90);
-    carplay_label(c, "未连接 iPhone", x, y + 394, 32, false);
-    if (s->input) button(c, s, START, x, 856, 420, 96, "开始触控测试");
+    carplay_label(c, "iPhone Not Connected", x, y + 394, 32, false);
+    if (s->input) button(c, s, START, x, 856, 420, 96, "Start Touch Test");
     cairo_set_source_rgb(c, .49, .68, .79);
     char footer[128];
-    const char *hint = s->locked ? "已记住宽度，影像关闭后自动恢复" : "拖动或点按左侧手柄调整宽度";
+    const char *hint = s->locked ? "Width remembered, will auto-restore after video closes" : "Drag or tap the left handle to adjust width";
     if (s->viewport_width)
         snprintf(footer, sizeof footer, "%s     /     QEMU   %d × 1040", hint, s->viewport_width);
     else
-        snprintf(footer, sizeof footer, "%s     /     %d × %d", s->layout ? hint : "原生显示测试",
+        snprintf(footer, sizeof footer, "%s     /     %d × %d", s->layout ? hint : "Native Display Test",
                  s->width, frame_height(s->width));
     carplay_label(c, footer, x, 966, 24, false);
 }
 
 static void test_page(cairo_t *c, const State *s, double t) {
     char text[64];
-    button(c, s, BACK, 146, 85, 180, 78, "返回");
+    button(c, s, BACK, 146, 85, 180, 78, "Back");
     cairo_set_source_rgb(c, .96, .99, 1);
-    carplay_label(c, "触控测试", s->width/2, 85, 42, true);
+    carplay_label(c, "Touch Test", s->width/2, 85, 42, true);
     int count = 0;
     for (int i = 0; i < TARGETS; i++) {
         int x = target_x(s->width, i), y = target_y[i];
@@ -225,16 +225,16 @@ static void test_page(cairo_t *c, const State *s, double t) {
     cairo_set_source_rgb(c, .37, .94, .84);
     carplay_label(c, text, s->width - (s->layout ? 336 : 140), 85, 34, true);
     if (count != TARGETS) cairo_set_source_rgb(c, .72, .81, .90);
-    carplay_label(c, count == TARGETS ? "五个触点均已响应" : "轻触五个圆点，拖动可查看坐标",
+    carplay_label(c, count == TARGETS ? "All five touch points have responded" : "Tap the five circles, drag to view coordinates",
           s->width/2, 178, 29, false);
     cairo_set_source_rgba(c, .6, .83, 1, .16);
     cairo_rectangle(c, 100, 850, s->width - 200, 1);
     cairo_fill(c);
     cairo_set_source_rgb(c, .85, .95, 1);
     if (s->x >= 0) snprintf(text, sizeof text, "X   %d       Y   %d", s->x, s->y);
-    else snprintf(text, sizeof text, "X   —       Y   —");
+    else snprintf(text, sizeof text, "X  ,       Y   -");
     carplay_label(c, text, 330, 930, 34, true);
-    button(c, s, RESET, s->width - 235, 930, 254, 88, "重新测试");
+    button(c, s, RESET, s->width - 235, 930, 254, 88, "Retest");
 }
 
 static void draw(cairo_t *c, const State *s) {

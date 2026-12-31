@@ -162,7 +162,7 @@ static bool sync_confirmed(ConfirmedSwitch *s, int state, long long now) {
     s->state = state;
     if (s->wait_until && now >= s->wait_until) {
         s->wait_until = 0;
-        s->error = "确认超时，请重试";
+        s->error = "Confirmation timeout, please retry";
         changed = true;
     }
     return changed;
@@ -348,7 +348,7 @@ static bool refresh_search(AllPlaySettings *s, long long now) {
         bool starting = s->search.wait_until != 0;
         end_search(s, starting);
         if (starting) {
-            s->notice = "未能开始搜索，请重试";
+            s->notice = "Failed to start search, please retry";
             s->notice_until = now + 3500;
         }
         return true;
@@ -394,8 +394,8 @@ static bool phone_request(const AllPlaySettings *s, const PairedDevice *d, const
 
 static void device_request(AllPlaySettings *s, const PairedDevice *d, bool forget) {
     bool sent = phone_request(s, d, forget ? "forget" : "connect");
-    s->notice = !sent ? "请求发送失败，请稍后重试" :
-                forget ? "已发送取消配对请求" : "已发送连接请求";
+    s->notice = !sent ? "Failed to send request, please retry later" :
+                forget ? "Unpairing request sent" : "Connection request sent";
     s->notice_until = now_ms() + 3500;
 }
 
@@ -558,7 +558,7 @@ void settings_activate(AllPlaySettings *s, SettingsAction action) {
                 return;
             }
         }
-        s->notice = "请求发送失败，请稍后重试";
+        s->notice = "Failed to send request, please retry";
         s->notice_until = now_ms() + 3500;
         return;
     }
@@ -632,7 +632,7 @@ void settings_activate(AllPlaySettings *s, SettingsAction action) {
         bool sent = ask_allplay_rootd(sim ? "sim-share" : "va-block", control->state ? "off" : "on");
         if (sim && sent) settings_clear_hotspot_info(s);
         control->wait_until = sent ? now + 3000 : 0;
-        control->error = sent ? NULL : "发送失败，请重试";
+        control->error = sent ? NULL : "Send failed, please retry";
         break;
     }
     case SETTINGS_PREVIOUS: if (s->page) --s->page; break;
@@ -734,7 +734,7 @@ static void toolbar(cairo_t *c, const AllPlaySettings *s) {
             color(c, ink);
             gear_icon(c, ix, iy, .78);
         }
-        const char *text = resize ? (action == SETTINGS_SHRINK ? "收窄" : "全屏") : "设置";
+        const char *text = resize ? (action == SETTINGS_SHRINK ? "Narrow" : "Fullscreen") : "Settings";
         carplay_label(c, text, cx + (rail ? 0 : 19), cy + (rail ? 19 : 0), rail ? 19 : 24, true);
     }
 }
@@ -787,40 +787,40 @@ static void wireless_row(cairo_t *c, bool bluetooth, const AllPlaySettings *s) {
         disc(c, 0, 13, 3, ICON);
     }
     cairo_restore(c);
-    label(c, bluetooth ? "CarPlay 蓝牙" : "Wi-Fi 热点", 188, y-18, 30, true, INK);
-    label(c, bluetooth ? "开启后，已配对的 iPhone 靠近时自动重连" : "为无线 CarPlay 提供网络连接",
+    label(c, bluetooth ? "CarPlay Bluetooth" : "Wi-Fi Hotspot", 188, y-18, 30, true, INK);
+    label(c, bluetooth ? "When enabled, paired iPhones automatically reconnect when nearby" : "Provide network connection for wireless CarPlay",
           188, y+23, 22, false, SECONDARY);
     const RootdRadios r = s->radios;
     char name[40];
-    const char *detail = "设备状态未知";
+    const char *detail = "Device status unknown";
     bool error = false;
     if (bluetooth) {
         if (r.hci == HCI_MISSING) {
-            detail = "无可用蓝牙设备";
+            detail = "No available Bluetooth device";
             error = true;
         } else if (r.hci >= 0) {
-            const char *seat = r.role == ADAPTER_REAR ? "后排 · " :
-                               r.role == ADAPTER_FRONT ? "前排 · " : "";
+            const char *seat = r.role == ADAPTER_REAR ? "Rear · " :
+                               r.role == ADAPTER_FRONT ? "Front · " : "";
             snprintf(name, sizeof name, "%shci%d", seat, r.hci);
             detail = name;
         } else if (state->pending) {
-            detail = state->starting ? "正在识别蓝牙设备" : NULL;
+            detail = state->starting ? "Identifying Bluetooth device" : NULL;
         }
     } else {
         switch (r.wifi) {
-        case WIFI_MISSING: detail = "无可用热点设备"; error = true; break;
-        case WIFI_NO_LINK: detail = "热点接口未就绪"; error = true; break;
-        case WIFI_STANDBY: detail = "热点待机"; break;
-        case WIFI_READY: detail = "热点已就绪"; break;
-        case WIFI_STARTING: detail = "热点准备中"; break;
+        case WIFI_MISSING: detail = "No available hotspot device"; error = true; break;
+        case WIFI_NO_LINK: detail = "Hotspot interface not ready"; error = true; break;
+        case WIFI_STANDBY: detail = "Hotspot standby"; break;
+        case WIFI_READY: detail = "Hotspot ready"; break;
+        case WIFI_STARTING: detail = "Hotspot preparing"; break;
         case WIFI_UNKNOWN: break;
         }
     }
     if (state->pending) {
-        const char *progress = state->starting && r.hci != HCI_MISSING ? "服务启动中" : "切换中";
+        const char *progress = state->starting && r.hci != HCI_MISSING ? "Service starting" : "Switching";
         label(c, progress, SWITCH_X-178, y-14, 22, false, SECONDARY);
     } else if (state->unknown && (bluetooth ? r.hci != HCI_UNKNOWN : r.wifi != WIFI_UNKNOWN)) {
-        label(c, "状态未知", SWITCH_X-178, y-14, 22, false, SECONDARY);
+        label(c, "Status unknown", SWITCH_X-178, y-14, 22, false, SECONDARY);
     }
     draw_switch(c, y-14, state->on);
     color(c, error ? FAILED : SECONDARY);
@@ -892,36 +892,36 @@ static void device_row(cairo_t *c, const AllPlaySettings *s, const PairedDevice 
     bool scan = searching(s);
     bool waiting = scan && ((f & DEVICE_CONNECTING) || !strcmp(s->search.requested, d->id));
     bool eligible = scan && can_pair(s, d);
-    const char *status = "未连接";
+    const char *status = "Not connected";
     unsigned tint = 0x96999e;
     if (scan) {
-        status = waiting ? "等待 iPhone 确认" : (f & DEVICE_BLOCKED) ? "蓝牙已阻止" :
-                 eligible ? "可配对" : "暂不可配对";
+        status = waiting ? "Waiting for iPhone confirmation" : (f & DEVICE_BLOCKED) ? "Blocked by Bluetooth" :
+                 eligible ? "Pairable" : "Temporarily unpairable";
         if (waiting) tint = PENDING;
         else if (f & DEVICE_BLOCKED) tint = FAILED;
     } else if (f & DEVICE_ACTIVE) {
-        status = "CarPlay 已连接";
+        status = "CarPlay connected";
         tint = CONNECTED;
     } else if (f & DEVICE_REMOVING) {
-        status = "正在取消配对";
+        status = "Unpairing";
         tint = PENDING;
     } else if (f & DEVICE_BLOCKED) {
-        status = "蓝牙已阻止";
+        status = "Blocked by Bluetooth";
         tint = FAILED;
     } else if (f & DEVICE_CONNECTING) {
-        status = "CarPlay 连接中";
+        status = "CarPlay connecting";
         tint = PENDING;
     } else if (f & DEVICE_CONNECTED) {
-        status = "蓝牙已连接";
+        status = "Bluetooth connected";
         tint = 0x4d796d;
     }
     const char *detail = "";
     if (!scan) {
-        if (f & DEVICE_ACTIVE) detail = " · 请先结束投屏再取消配对";
+        if (f & DEVICE_ACTIVE) detail = " · Please end screen mirroring before unpairing";
         else if (f & (DEVICE_REMOVE_FAILED | DEVICE_CONNECT_FAILED)) {
-            detail = f & DEVICE_REMOVE_FAILED ? " · 取消配对失败" : " · CarPlay 连接失败";
+            detail = f & DEVICE_REMOVE_FAILED ? " · Unpair failed" : " · CarPlay connection failed";
             tint = FAILED;
-        } else if (!(f & DEVICE_IAP)) detail = " · 无 CarPlay 服务";
+        } else if (!(f & DEVICE_IAP)) detail = " · No CarPlay service";
     }
 
     color(c, PAGE_BG);
@@ -934,12 +934,12 @@ static void device_row(cairo_t *c, const AllPlaySettings *s, const PairedDevice 
     snprintf(line, sizeof line, "%s  ·  %.2s:%.2s%s", status, d->id+12, d->id+15, detail);
     label(c, line, 208, y+21, 21, false, SECONDARY);
     if (scan) {
-        button(c, FORGET_X, y, 168, 66, waiting ? "等待确认" : "配对", 0xe5f5eb, 0x117440, eligible);
+        button(c, FORGET_X, y, 168, 66, waiting ? "Waiting" : "Pair", 0xe5f5eb, 0x117440, eligible);
         return;
     }
-    const char *connect = f & DEVICE_ACTIVE ? "已连接" : f & DEVICE_CONNECTING ? "连接中" : "连接";
+    const char *connect = f & DEVICE_ACTIVE ? "Connected" : f & DEVICE_CONNECTING ? "Connecting" : "Connect";
     button(c, CONNECT_X, y, 156, 66, connect, 0xe5f5eb, 0x117440, can_connect(s, d));
-    button(c, FORGET_X, y, 168, 66, "取消配对", 0xffeeee, 0xb52d2d, can_forget(d));
+    button(c, FORGET_X, y, 168, 66, "Unpair", 0xffeeee, 0xb52d2d, can_forget(d));
 }
 
 static void confirm_forget(cairo_t *c, const PairedDevice *d) {
@@ -949,16 +949,16 @@ static void confirm_forget(cairo_t *c, const PairedDevice *d) {
     carplay_rounded(c, PAGE_W/2, PAGE_H/2, 758, 364, 32);
     cairo_fill(c);
     color(c, INK);
-    carplay_label(c, "取消与这台设备的配对？", PAGE_W/2, PAGE_H/2 - 124, 32, true);
+    carplay_label(c, "Unpair this device?", PAGE_W/2, PAGE_H/2 - 124, 32, true);
     device_name(c, d, PAGE_W/2, PAGE_H/2 - 62, 652, true);
     char address[DEVICE_ID_SIZE];
     strcpy(address, d->id);
     for (char *p = address; *p; ++p) if (*p == '_') *p = ':';
     color(c, SECONDARY);
     carplay_label(c, address, PAGE_W/2, PAGE_H/2 - 20, 21, false);
-    carplay_label(c, "车机会移除此设备，以后连接需要重新配对。", PAGE_W/2, PAGE_H/2 + 25, 23, false);
-    button(c, KEEP_X, CONFIRM_Y, 306, 80, "保留配对", SUBTLE, INK, true);
-    button(c, CONFIRM_X, CONFIRM_Y, 306, 80, "确认取消配对", 0xc83535, 0xffffff, true);
+    carplay_label(c, "The vehicle will remove this device, and future connections will require re-pairing.", PAGE_W/2, PAGE_H/2 + 25, 23, false);
+    button(c, KEEP_X, CONFIRM_Y, 306, 80, "Keep Pairing", SUBTLE, INK, true);
+    button(c, CONFIRM_X, CONFIRM_Y, 306, 80, "Confirm Unpair", 0xc83535, 0xffffff, true);
 }
 
 static void begin_advanced_icon(cairo_t *c, int y) {
@@ -974,11 +974,11 @@ static void begin_advanced_icon(cairo_t *c, int y) {
 static void draw_confirmed_switch(cairo_t *c, int y, const ConfirmedSwitch *control) {
     if (control->state < 0) {
         color(c, MUTED);
-        carplay_label(c, "不可用", SWITCH_X, y, 22, false);
+        carplay_label(c, "Unavailable", SWITCH_X, y, 22, false);
         return;
     }
     if (control->wait_until)
-        label(c, "切换中", SWITCH_X - 154, y, 22, false, SECONDARY);
+        label(c, "Switching", SWITCH_X - 154, y, 22, false, SECONDARY);
     else if (control->error)
         label(c, control->error, SWITCH_X - 230, y, 21, false, FAILED);
     draw_switch(c, y, control->state > 0);
@@ -995,8 +995,8 @@ static void draw_va_block(cairo_t *c, const AllPlaySettings *s, int y) {
     cairo_line_to(c, 6, -1);
     cairo_stroke(c);
     cairo_restore(c);
-    label(c, "屏蔽 OTA 更新", 188, y - 13, 30, true, INK);
-    label(c, "开启后还会关闭遥测强制升级和强制重启。", 188, y + 18, 21, false, SECONDARY);
+    label(c, "Block OTA Updates", 188, y - 13, 30, true, INK);
+    label(c, "When enabled, also disables telemetric forced upgrades and forced reboots.", 188, y + 18, 21, false, SECONDARY);
     draw_confirmed_switch(c, y, &s->va_block);
 }
 
@@ -1029,21 +1029,21 @@ static void draw_sim_share(cairo_t *c, const AllPlaySettings *s, int y) {
     cairo_line_to(c, 0, 11);
     cairo_stroke(c);
     cairo_restore(c);
-    label(c, "热点共享 SIM 流量", 188, y-15, 28, true, INK);
-    label(c, "连接热点的设备上网时会消耗车载流量", 188, y+18, 21, false, SECONDARY);
+    label(c, "Hotspot Share SIM Data", 188, y-15, 28, true, INK);
+    label(c, "Devices connected to the hotspot will consume vehicle data when accessing the internet", 188, y+18, 21, false, SECONDARY);
     if (hotspot_info_height(s)) {
-        hotspot_detail(c, y+51, "热点名称", s->hotspot_info.value.ssid);
-        hotspot_detail(c, y+82, "热点密码", s->hotspot_info.value.password);
+        hotspot_detail(c, y+51, "Hotspot Name", s->hotspot_info.value.ssid);
+        hotspot_detail(c, y+82, "Hotspot Password", s->hotspot_info.value.password);
     }
     draw_confirmed_switch(c, y, &s->sim_share);
     if (s->sim_share.wait_until || s->sim_share.error) return;
     const char *status;
     unsigned tint = PENDING;
     switch (s->sim_share.state) {
-    case SIM_SHARE_WAIT_AP: status = "等待热点"; break;
-    case SIM_SHARE_WAIT_CELL: status = "等待蜂窝网络"; break;
-    case SIM_SHARE_ACTIVE: status = "共享中"; tint = CONNECTED; break;
-    case SIM_SHARE_ERROR: status = "配置异常"; tint = FAILED; break;
+    case SIM_SHARE_WAIT_AP: status = "Waiting for hotspot"; break;
+    case SIM_SHARE_WAIT_CELL: status = "Waiting for cellular network"; break;
+    case SIM_SHARE_ACTIVE: status = "Sharing"; tint = CONNECTED; break;
+    case SIM_SHARE_ERROR: status = "Configuration error"; tint = FAILED; break;
     default: return;
     }
     disc(c, SWITCH_X - 222, y, 5, tint);
@@ -1061,7 +1061,7 @@ static void draw_geofence(cairo_t *c, const AllPlaySettings *s, int y) {
     cairo_line_to(c, 9, 4);
     cairo_stroke(c);
     cairo_restore(c);
-    label(c, "解除服务模式地理围栏", 188, y, 30, true, INK);
+    label(c, "Disable Service Mode Geofence", 188, y, 30, true, INK);
     draw_switch(c, y, s->geofence);
 }
 
@@ -1077,8 +1077,8 @@ static void draw_fixed_size(cairo_t *c, const AllPlaySettings *s, int y) {
     carplay_rounded(c, 0, 5, 17, 11, 2);
     cairo_fill(c);
     cairo_restore(c);
-    label(c, "固定窗口大小", 188, y - 13, 30, true, INK);
-    label(c, "关闭自适应缩放窗口缩放，保持手动选择", 188, y + 18, 21, false, SECONDARY);
+    label(c, "Fixed Window Size", 188, y - 13, 30, true, INK);
+    label(c, "Disable adaptive window scaling, keep manual selection", 188, y + 18, 21, false, SECONDARY);
     draw_switch(c, y, s->fixed_size);
 }
 
@@ -1092,7 +1092,7 @@ static void draw_auto_restore(cairo_t *c, const AllPlaySettings *s, int y) {
     cairo_close_path(c);
     cairo_fill(c);
     cairo_restore(c);
-    label(c, "上车自动恢复窗口", 188, y, 30, true, INK);
+    label(c, "Auto-restore Window on Entry", 188, y, 30, true, INK);
     draw_switch(c, y, s->auto_restore);
 }
 
@@ -1118,18 +1118,18 @@ static void draw_restore_delay(cairo_t *c, const AllPlaySettings *s, int y) {
     cairo_line_to(c, 8, 5);
     cairo_stroke(c);
     cairo_restore(c);
-    label(c, "恢复全屏延时", 188, y, 30, true, INK);
+    label(c, "Fullscreen Restore Delay", 188, y, 30, true, INK);
     delay_button(c, DELAY_X-DELAY_STEP, y, false, s->restore_seconds > ALLPLAY_RESTORE_MIN_SECONDS);
     delay_button(c, DELAY_X+DELAY_STEP, y, true, s->restore_seconds < ALLPLAY_RESTORE_MAX_SECONDS);
     char seconds[24];
-    snprintf(seconds, sizeof seconds, "%u 秒", s->restore_seconds);
+    snprintf(seconds, sizeof seconds, "%u seconds", s->restore_seconds);
     color(c, INK);
     carplay_label(c, seconds, DELAY_X, y, 28, true);
 }
 
 static void advanced_settings(cairo_t *c, const AllPlaySettings *s) {
     int top = advanced_top(s), height = advanced_height(s);
-    label(c, "高级功能", MARGIN, top - ADVANCED_HEADER_H/2, 26, true, SECTION);
+    label(c, "Advanced Features", MARGIN, top - ADVANCED_HEADER_H/2, 26, true, SECTION);
     color(c, SURFACE);
     carplay_rounded(c, PAGE_W/2, top + height/2, PAGE_W - 2*MARGIN, height, 28);
     cairo_fill(c);
@@ -1157,23 +1157,23 @@ static void devices(cairo_t *c, const AllPlaySettings *s) {
     bool scan = searching(s);
     bool failed = scan && !s->search.wait_until && !list->ready && !list->count;
     bool waiting = scan && !failed && (s->search.requested[0] || (!list->ready && list->count));
-    label(c, scan ? "搜索新手机" : "已配对的设备", MARGIN, DEVICES_Y, 26, true, SECTION);
+    label(c, scan ? "Search for New Phone" : "Paired Devices", MARGIN, DEVICES_Y, 26, true, SECTION);
     const char *hint = s->notice;
     if (scan) {
-        if (!hint) hint = waiting ? "等待 iPhone 确认" : failed ? "请返回后重试" : "搜索最长约 90 秒";
-        button(c, SEARCH_X, DEVICES_Y, SEARCH_W, 60, waiting || failed ? "返回列表" : "取消搜索",
+        if (!hint) hint = waiting ? "Waiting for iPhone confirmation" : failed ? "Please go back and retry" : "Search takes up to approx. 90 seconds";
+        button(c, SEARCH_X, DEVICES_Y, SEARCH_W, 60, waiting || failed ? "Back to List" : "Cancel Search",
                SUBTLE, INK, true);
         color(c, SECONDARY);
-        carplay_label(c, waiting ? "请在 iPhone 上确认配对并允许 CarPlay。返回列表不会取消已发起的配对。" :
-                      "让 iPhone 停留在「设置 → 蓝牙」页面。在车机上点「配对」，不要在手机上点车机。",
+        carplay_label(c, waiting ? "Please confirm pairing on iPhone and allow CarPlay. Returning to the list will not cancel initiated pairings." :
+                      "Keep iPhone on the \"Settings → Bluetooth\" page. Tap \"Pair\" on the vehicle, not on the phone.",
                       PAGE_W/2, PAGE_H-40, 22, false);
     } else {
         if (can_discover(s))
-            button(c, SEARCH_X, DEVICES_Y, SEARCH_W, 60, "配对新手机", 0x117440, SURFACE, true);
+            button(c, SEARCH_X, DEVICES_Y, SEARCH_W, 60, "Pair New Phone", 0x117440, SURFACE, true);
         if (!hint && list->count && (!s->bluetooth.on || !s->hotspot.on))
-            hint = "请打开蓝牙和热点后连接";
+            hint = "Please turn on Bluetooth and Hotspot to connect";
         else if (!hint && list->count && !list->ready)
-            hint = "当前无法发起新连接";
+            hint = "Cannot initiate new connection currently";
     }
     if (hint) label(c, hint, 258, DEVICES_Y, 22, false, SECONDARY);
     if (pages(s) > 1) {
@@ -1194,13 +1194,13 @@ static void devices(cairo_t *c, const AllPlaySettings *s) {
         disc(c, center, y-34, 58, PAGE_BG);
         phone(c, center, y-34, 1.5);
         color(c, SECTION);
-        const char *title = s->devices_available ? "暂无已配对设备" : "暂时无法读取设备列表";
-        const char *detail = can_discover(s) ? "点击「配对新手机」开始搜索" :
-                             "请确认 CarPlay 蓝牙已开启，稍后重试";
+        const char *title = s->devices_available ? "No paired devices" : "Temporarily unable to read device list";
+        const char *detail = can_discover(s) ? "Tap \"Pair New Phone\" to start searching" :
+                             "Please ensure CarPlay Bluetooth is enabled, then retry";
         if (scan) {
-            title = failed ? (s->search.requested[0] ? "配对未成功" : "无法开始搜索") :
-                    s->search.wait_until ? "正在启动搜索" : "正在搜索附近的手机";
-            detail = failed ? "请返回列表后重新搜索" : "找到手机后，请核对设备名称和地址尾号";
+            title = failed ? (s->search.requested[0] ? "Pairing unsuccessful" : "Cannot start search") :
+                    s->search.wait_until ? "Starting search" : "Searching for nearby phones";
+            detail = failed ? "Please return to the list and search again" : "After finding the phone, verify the device name and address suffix";
         }
         carplay_label(c, title, center, y+53, 27, false);
         color(c, SECONDARY);
@@ -1247,10 +1247,10 @@ void settings_draw(cairo_t *c, const AllPlaySettings *s, int w, int h) {
     cairo_scale(c, scale, scale);
     disc(c, BACK_X, BACK_Y, 36, SURFACE);
     arrow(c, BACK_X - 1, BACK_Y, -12, true);
-    label(c, "AllPlay 设置", 146, BACK_Y, 38, true, INK);
-    label(c, "版本 " ALLPLAY_VERSION, 420, BACK_Y, 20, false, MUTED);
+    label(c, "AllPlay Settings", 146, BACK_Y, 38, true, INK);
+    label(c, "Version " ALLPLAY_VERSION, 420, BACK_Y, 20, false, MUTED);
     if (s->native) {
-        label(c, "调试信息", STATS_X, BACK_Y, 26, true, SECTION);
+        label(c, "Debug Info", STATS_X, BACK_Y, 26, true, SECTION);
         draw_switch(c, BACK_Y, s->show_stats);
     }
     // Keep navigation and confirmation fixed while the list moves beneath.
@@ -1259,9 +1259,9 @@ void settings_draw(cairo_t *c, const AllPlaySettings *s, int w, int h) {
     cairo_rectangle(c, 0, HEADER_H, PAGE_W, body);
     cairo_clip(c);
     cairo_translate(c, 0, -s->scroll_y / scale);
-    label(c, "无线连接", MARGIN, 143, 26, true, SECTION);
+    label(c, "Wireless Connection", MARGIN, 143, 26, true, SECTION);
     if (s->mfi_missing)
-        label(c, "缺少 MFi 认证，请将 identity.pk8 和 certificate.p7b 放入 identity/ 目录",
+        label(c, "MFi authentication missing, please place identity.pk8 and certificate.p7b in the identity/ directory",
               204, 143, 22, false, FAILED);
     color(c, SURFACE);
     carplay_rounded(c, PAGE_W/2, FIRST_Y + ROW_H/2, PAGE_W - 2*MARGIN, 2*ROW_H, 28);

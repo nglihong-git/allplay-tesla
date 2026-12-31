@@ -242,7 +242,7 @@ static void observe(DBusMessageIter props, const char *id, bool first, Inventory
     row->resolved = resolved == 1;
     row->eligible = (cod & 0x1f00) == 0x0200;
     if (!device_copy_name(row->device.name, sizeof row->device.name, name))
-        strcpy(row->device.name, "手机");
+        strcpy(row->device.name, "Phone");
 }
 
 static bool inventory(DBusConnection *bus, bool first, Inventory *list) {

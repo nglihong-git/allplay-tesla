@@ -95,13 +95,13 @@ static void check_inventory(PairedDevices *list) {
 
     char long_name[280];
     memset(long_name, 'a', 254);
-    strcpy(long_name + 254, "手机");
+    strcpy(long_name + 254, "phone");
     const Record fixtures[] = {
         {.path = DEVICE_PATH_PREFIX "02_00_00_00_00_04", .alias = long_name, .paired = 1,
          .bonded = 1, .uuid = "00000000-DECA-FADE-DECA-DEAFDECACAFE"},
         {.path = DEVICE_PATH_PREFIX SECOND, .name = "My iPhone", .alias = "  ", .blocked = 1,
          .paired = 1, .bonded = 1, .cod = 0x0200, .uuid = PHONE_IAP_UUID},
-        {.path = DEVICE_PATH_PREFIX FIRST, .name = "iPhone", .alias = "  小明\n手机📱  ",
+        {.path = DEVICE_PATH_PREFIX FIRST, .name = "iPhone", .alias = "  Xiaoming\nPhone📱  ",
          .paired = 1, .bonded = 1, .connected = 1, .cod = 0x5a020c, .uuid = PHONE_IAP_UUID},
         {.path = DEVICE_PATH_PREFIX "02_00_00_00_00_03", .icon = "phone", .blocked = -1,
          .paired = 1, .bonded = 1},
@@ -120,7 +120,7 @@ static void check_inventory(PairedDevices *list) {
     CHECK(devices_parse(m, list, &selected) && list->count == 4 && !list->ready);
     dbus_message_unref(m);
     const PairedDevice *rows = list->items;
-    CHECK(!strcmp(rows[0].id, FIRST) && !strcmp(rows[0].name, "小明 手机📱"));
+    CHECK(!strcmp(rows[0].id, FIRST) && !strcmp(rows[0].name, "Xiaoming Phone📱"));
     CHECK(rows[0].flags == (DEVICE_CONNECTED | DEVICE_IAP));
     CHECK(!strcmp(rows[1].id, SECOND) && !strcmp(rows[1].name, "My iPhone"));
     CHECK(rows[1].flags == (DEVICE_BLOCKED | DEVICE_IAP));

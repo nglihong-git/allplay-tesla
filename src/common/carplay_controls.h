@@ -178,7 +178,7 @@ static inline void carplay_draw_controls(cairo_t *c, int width, bool locked) {
     if (locked) cairo_set_source_rgb(c, .32, .92, .85);
     else cairo_set_source_rgb(c, .88, .96, 1);
     carplay_lock_icon(c, x - 60, y, locked);
-    carplay_label(c, locked ? "已锁定" : "未锁定", x + 22, y, 28, true);
+    carplay_label(c, locked ? "Locked" : "Unlocked", x + 22, y, 28, true);
     // Indicate which direction still has room to move at either width limit.
     cairo_set_source_rgb(c, .38, .94, .87);
     cairo_set_line_width(c, 5);
@@ -190,7 +190,7 @@ static inline void carplay_draw_controls(cairo_t *c, int width, bool locked) {
         cairo_line_to(c, base, hy - 9);
         cairo_stroke(c);
     }
-    carplay_label(c, "拖动", hx, hy + 35, 24, true);
+    carplay_label(c, "Drag", hx, hy + 35, 24, true);
     cairo_restore(c);
 }
 #endif

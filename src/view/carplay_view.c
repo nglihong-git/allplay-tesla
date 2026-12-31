@@ -319,9 +319,9 @@ static void hud_label(cairo_t *c, int x, int y, const char *text, int size, bool
 // one row for each available detail below the two charts.
 static void hud_panel(cairo_t *c, CarplayDecoder decoder, CarplayCodec codec) {
     const struct { const char *label, *value; } rows[HUD_ROW_COUNT] = {
-        [HUD_DECODER] = {"解码方式", decoder == CARPLAY_DECODE_HARDWARE ? "硬件解码" :
-                                   decoder == CARPLAY_DECODE_SOFTWARE ? "软件解码" : NULL},
-        [HUD_CODEC] = {"视频编码", codec == CARPLAY_CODEC_H264 ? "H.264" :
+        [HUD_DECODER] = {"Decoding", decoder == CARPLAY_DECODE_HARDWARE ? "Hardware" :
+                                   decoder == CARPLAY_DECODE_SOFTWARE ? "Software" : NULL},
+        [HUD_CODEC] = {"Video Codec", codec == CARPLAY_CODEC_H264 ? "H.264" :
                                   codec == CARPLAY_CODEC_HEVC ? "H.265" : NULL},
     };
     int height = HUD_CHART_HEIGHT;
@@ -406,7 +406,7 @@ static bool update_hud(View *v, int64_t now) {
     cairo_paint(c);
     cairo_set_operator(c, CAIRO_OPERATOR_OVER);
     hud_panel(c, v->decoder, v->codec);
-    char rate[16] = "—", delay[16] = "—";
+    char rate[16] = "-", delay[16] = "-";
     if (fps >= 0) snprintf(rate, sizeof rate, "%d", fps);
     if (tenths >= 1000) snprintf(delay, sizeof delay, "%d", (tenths + 5) / 10);
     else if (tenths >= 0) snprintf(delay, sizeof delay, "%d.%d", tenths / 10, tenths % 10);

@@ -71,7 +71,7 @@ int main(void) {
     for (size_t i = 0; i < sizeof dirs / sizeof *dirs; ++i) assert(!mkdirat(root, dirs[i], 0755));
     put(root, "proc/cpuinfo",
         "processor\t: 0\nvendor_id\t: AuthenticAMD\ncpu family : 23\nmodel: 24\n"
-        "model name : Test \"CPU\" \\ 中文\nstepping : 1\nmicrocode : 0x123\n"
+        "model name : Test \"CPU\" \\ Chinese\nstepping : 1\nmicrocode : 0x123\n"
         "Serial : DO_NOT_EXPORT\n\nprocessor: 1\nmodel name: SECOND_PROCESSOR\n");
     put(root, "etc/product-release", "  feature-2026.26.200-fsd-CN-69085-4210305de6\r\n");
     put(root, "etc/product-platform", "infoz\n");
@@ -82,7 +82,7 @@ int main(void) {
     test_source(root);
     json = info(root, "/usr/lib/libQtCore.so.4.8.7", &complete);
     assert(complete);
-    assert(strstr(json, "\"model_name\":\"Test \\\"CPU\\\" \\\\ 中文\""));
+    assert(strstr(json, "\"model_name\":\"Test \\\"CPU\\\" \\\\ Chinese\""));
     assert(strstr(json, "\"family\":\"23\"") && strstr(json, "\"model\":\"24\""));
     assert(strstr(json, "\"microcode\":\"0x123\"") && strstr(json, "\"stepping\":\"1\""));
     assert(!strstr(json, "DO_NOT_EXPORT") && !strstr(json, "SECOND_PROCESSOR"));

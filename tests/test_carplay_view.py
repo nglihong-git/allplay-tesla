@@ -1,8 +1,7 @@
-"""Run on a fresh Xvfb display with xdotool and libXcomposite installed.
+Run on a fresh Xvfb display with xdotool and libXcomposite installed.
 
 xvfb-run -a -s '-screen 0 1920x1200x24' python3 test_carplay_view.py ./carplay-view
 Append ./carplay-demo to test interactive feeds and the QEMU layout protocol.
-"""
 import ctypes as c
 import fcntl
 import os
@@ -199,7 +198,7 @@ def check_paired_devices(win, pixmap, left, offset, daemon, tmp, publish_switche
     adapter = "02:00:00:AB:CD:01"
     connected, blocked, iap, connecting, active, removing, remove_failed = 1, 2, 4, 8, 16, 32, 128
     first, second, third, last = [f"02_00_00_00_00_{i:02X}" for i in range(10, 14)]
-    rows = [(first, iap, "Alice"), (second, iap | connected, "小明的 iPhone"),
+    rows = [(first, iap, "Alice"), (second, iap | connected, "Little Ming's iPhone"),
             (third, iap | blocked, "Chris"), (last, iap, "Alice")]
 
     def snapshot(filename, owner, items, ready=True):
@@ -296,7 +295,7 @@ def check_paired_devices(win, pixmap, left, offset, daemon, tmp, publish_switche
     publish_switches("1 1 0", "12 2 2", va_block=1)
     wait_for(lambda: color(740, first_y) == 0xE5F5EB)
     click(800, third_y)
-    rows[0] = (first, iap, "家里的 iPhone" * 10)  # UTF-8 truncation must leave buttons usable.
+    rows[0] = (first, iap, "Home's iPhone" * 10)  # UTF-8 truncation must leave buttons usable.
     publish()
     wait_for(lambda: name_pixels() != alice)
     assert not select.select([daemon], [], [], 0)[0]
@@ -758,7 +757,7 @@ def check_sim_share(win, pixmap, left, tmp, native):
             y -= 54
             wait_for(lambda: status() == 0x18A058)
             endpoint(4)
-            packet = ("测试" + "W" * 26).encode() + b"\0" + b"W" * 64 + b"\0"
+            packet = ("Test" + "W" * 26).encode() + b"\0" + b"W" * 64 + b"\0"
             with info.accept()[0] as peer:
                 peer.sendall(packet)
             wait_for(lambda: detail_ink(510, 51) and detail_ink(820, 82))

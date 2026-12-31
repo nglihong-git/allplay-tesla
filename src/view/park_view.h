@@ -45,8 +45,8 @@ static void park_present(View *v) {
     }
     if (!image) {
         cairo_set_source_rgb(c, 1, 1, 1);
-        const char *hint = p->mode == PARK_LOADING ? "正在载入视频…" :
-                           p->mode == PARK_READY ? "视频已暂停" : "无法播放此视频";
+        const char *hint = p->mode == PARK_LOADING ? "Loading video..." :
+                           p->mode == PARK_READY ? "Video paused" : "Cannot play this video";
         carplay_label(c, hint, w/2, h/2, 32, true);
     }
     if (p->mode != PARK_PLAYING || now < p->controls_until) {
@@ -54,21 +54,21 @@ static void park_present(View *v) {
         carplay_rounded(c, w-94, 69, 120, 68, 34);
         cairo_fill(c);
         cairo_set_source_rgb(c, 1, 1, 1);
-        carplay_label(c, "关闭", w-94, 69, 28, true);
+        carplay_label(c, "Close", w-94, 69, 28, true);
         if (image || p->mode == PARK_READY) {
             const int mid = w / 2, y = h - 94;
             cairo_set_source_rgba(c, .07, .08, .10, .83);
             carplay_rounded(c, mid, y, w - 128, 134, 30);
             cairo_fill(c);
             cairo_set_source_rgb(c, 1, 1, 1);
-            carplay_label(c, p->mode == PARK_PLAYING ? "暂停" : "播放", mid, y+18, 32, true);
-            carplay_label(c, "−15 秒", mid-162, y+18, 25, false);
-            carplay_label(c, "+15 秒", mid+162, y+18, 25, false);
+            carplay_label(c, p->mode == PARK_PLAYING ? "Pause" : "Play", mid, y+18, 32, true);
+            carplay_label(c, "−15 s", mid-162, y+18, 25, false);
+            carplay_label(c, "+15 s", mid+162, y+18, 25, false);
             char stamp[32];
             park_time(stamp, sizeof stamp, p->position);
             carplay_label(c, stamp, 169, y+18, 24, false);
             if (p->duration) park_time(stamp, sizeof stamp, p->duration);
-            else snprintf(stamp, sizeof stamp, "直播");
+            else snprintf(stamp, sizeof stamp, "Live");
             carplay_label(c, stamp, w-169, y+18, 24, false);
             double x = p->duration ? (double)p->position / p->duration : 0.;
             if (x > 1.) x = 1.;

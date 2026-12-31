@@ -262,21 +262,21 @@ static void statusPage(cairo_t *c, Page page, int x, int y) {
     if (page == Page::Waiting) y -= 65;
     appMark(c, x, y - 106);
     cairo_set_source_rgb(c, .12, .14, .16);
-    carplay_label(c, page == Page::Error ? "无法显示 CarPlay 画面" :
-                     page == Page::Connecting ? "正在连接 iPhone" : "等待 iPhone 连接",
+    carplay_label(c, page == Page::Error ? "Failed to display CarPlay screen" :
+                     page == Page::Connecting ? "Connecting to iPhone" : "Waiting for iPhone connection",
                   x, y + 54, 64, true);
     cairo_set_source_rgb(c, .35, .39, .43);
-    carplay_label(c, page == Page::Error ? "请断开后重新连接" :
-                     page == Page::Connecting ? "请保持蓝牙和无线局域网开启" :
-                     "已配对的 iPhone 会自动连接", x, y + 137, 36, false);
+    carplay_label(c, page == Page::Error ? "Please disconnect and reconnect" :
+                     page == Page::Connecting ? "Please keep Bluetooth and Wi-Fi enabled" :
+                     "Paired iPhones will connect automatically", x, y + 137, 36, false);
     if (page != Page::Waiting) return;
     cairo_set_source_rgb(c, .86, .89, .91);
     cairo_rectangle(c, x - 420, y + 206, 840, 2);
     cairo_fill(c);
     cairo_set_source_rgb(c, .02, .47, .35);
-    carplay_label(c, "首次配对", x, y + 270, 33, true);
+    carplay_label(c, "First-time Pairing", x, y + 270, 33, true);
     cairo_set_source_rgb(c, .23, .26, .30);
-    carplay_label(c, "先打开 iPhone 的蓝牙设置，再到 AllPlay 设置中选择「配对新手机」",
+    carplay_label(c, "First open iPhone Bluetooth settings, then select \"Pair New Phone\" in AllPlay settings",
                   x, y + 334, 34, false);
 }
 
